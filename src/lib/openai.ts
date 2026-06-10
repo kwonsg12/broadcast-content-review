@@ -10,10 +10,13 @@ const SYSTEM_SUFFIX = `
 - 위반이 아니면 카테고리는 null, 심각도는 0.
 - 확신이 어려우면 카테고리를 "검토필요"로 하라.`;
 
-function client(): OpenAI {
+let _client: OpenAI | null = null;
+function getClient(): OpenAI {
+  if (_client) return _client;
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('OPENAI_API_KEY 가 .env 에 설정되어 있지 않습니다.');
-  return new OpenAI({ apiKey });
+  _client = new OpenAI({ apiKey });
+  return _client;
 }
 
 async function callOnce(openai: OpenAI, model: string, rulesText: string, dataUrl: string): Promise<string> {
@@ -35,7 +38,7 @@ async function callOnce(openai: OpenAI, model: string, rulesText: string, dataUr
 
 export async function judgeFrame(absPath: string, rulesText: string): Promise<ParsedVerdict> {
   const model = process.env.OPENAI_MODEL || 'gpt-4o';
-  const openai = client();
+  const openai = getClient();
   const buf = await readFile(absPath);
   const dataUrl = `data:image/jpeg;base64,${buf.toString('base64')}`;
 
@@ -43,10 +46,12 @@ export async function judgeFrame(absPath: string, rulesText: string): Promise<Pa
     try {
       const text = await callOnce(openai, model, rulesText, dataUrl);
       return parseFrameVerdict(text);
-    } catch {
+    } catch (e) {
       if (attempt === 1) {
+        console.error(`judgeFrame 실패 (${absPath}):`, e);
         return { 위반여부: true, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
       }
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
     }
   }
   return { 위반여부: true, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
