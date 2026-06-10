@@ -39,4 +39,10 @@ describe('parseFrameVerdict', () => {
     const r = parseFrameVerdict('{"위반여부":true,"카테고리":"검토필요","심각도":2,"사유":"애매"}');
     expect(r.카테고리).toBe('검토필요');
   });
+
+  it('객체가 아닌 JSON(배열/숫자/null)은 안전하게 비위반 처리한다', () => {
+    expect(parseFrameVerdict('[]').위반여부).toBe(false);
+    expect(parseFrameVerdict('42').위반여부).toBe(false);
+    expect(parseFrameVerdict('null').위반여부).toBe(false);
+  });
 });

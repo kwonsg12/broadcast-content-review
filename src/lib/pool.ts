@@ -12,7 +12,7 @@ export async function mapLimit<T, R>(
       results[i] = await fn(items[i], i);
     }
   }
-  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, () => worker());
   await Promise.all(workers);
   return results;
 }
