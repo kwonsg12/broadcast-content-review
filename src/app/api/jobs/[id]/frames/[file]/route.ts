@@ -7,6 +7,7 @@ export const runtime = 'nodejs';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string; file: string }> }) {
   const { id, file } = await params;
+  if (!/^[0-9a-fA-F-]{36}$/.test(id)) return new Response('not found', { status: 404 });
   if (file.includes('..') || file.includes('/') || file.includes('\\')) {
     return new Response('bad request', { status: 400 });
   }

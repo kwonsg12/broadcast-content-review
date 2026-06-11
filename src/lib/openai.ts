@@ -49,10 +49,10 @@ export async function judgeFrame(absPath: string, rulesText: string): Promise<Pa
     } catch (e) {
       if (attempt === 1) {
         console.error(`judgeFrame 실패 (${absPath}):`, e);
-        return { 위반여부: true, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
+        return { 위반여부: false, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
       }
       await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
     }
   }
-  return { 위반여부: true, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
+  return { 위반여부: false, 카테고리: '검토필요', 심각도: 0, 사유: 'API 호출 실패 — 검토필요' };
 }
